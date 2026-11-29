@@ -191,7 +191,7 @@ class WhatsAppConnectApiService extends BaseEngine implements WhatsAppServiceEng
             'whatsapp_business_account_id' => $wabaId,
             'current_phone_number_number' => cleanDisplayPhoneNumber($phoneNumberRecord['display_phone_number']),
             'current_phone_number_id' => $phoneNumberId,
-            // 'webhook_verified_at' => now(), // as it will be done automatically
+            'webhook_verified_at' => now(),
             'webhook_messages_field_verified_at' => now(),
             'whatsapp_phone_numbers_data' => $phoneNumbers,
             'whatsapp_onboarding_raw_data' => [
