@@ -1611,4 +1611,29 @@ Route::post('yoomoney/yoomoney-webhook-order-payment', [
     'handleOrderPaymentYoomoneyWebhook'
 ])->name('yoomoney-webhook');
 
+// Public proxy for S3/Storj media files so Meta & CRM browser can access private/S3 buckets cleanly
+Route::get('media-proxy/{path}', function ($path) {
+    $cleanPath = ltrim(urldecode($path), '/');
+    if ($cleanPath === '' || str_contains($cleanPath, '..')) {
+        abort(404);
+    }
+
+    $disk = null;
+    if (\Illuminate\Support\Facades\Storage::disk('s3')->exists($cleanPath)) {
+        $disk = 's3';
+    } elseif (\Illuminate\Support\Facades\Storage::disk('public-media-storage')->exists($cleanPath)) {
+        $disk = 'public-media-storage';
+    } else {
+        abort(404);
+    }
+
+    $contents = \Illuminate\Support\Facades\Storage::disk($disk)->get($cleanPath);
+    $mimeType = \Illuminate\Support\Facades\Storage::disk($disk)->mimeType($cleanPath) ?: 'application/octet-stream';
+
+    return response($contents, 200, [
+        'Content-Type' => $mimeType,
+        'Cache-Control' => 'public, max-age=86400',
+    ]);
+})->where('path', '.*')->name('app.media_proxy');
+
 

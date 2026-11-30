@@ -773,10 +773,12 @@ class WhatsAppApiService extends BaseEngine implements WhatsAppServiceEngineInte
 
                 // 1. Check local disk for file
                 $bucketName = env('AWS_BUCKET') ? trim(env('AWS_BUCKET')) : 'adscale-media';
-                $cleanPath = ltrim($parsedPath, '/');
+                $cleanPath = ltrim(urldecode($parsedPath), '/');
                 $bucketPrefix = "storage/v1/object/public/{$bucketName}/";
                 if (str_starts_with($cleanPath, $bucketPrefix)) {
                     $cleanPath = substr($cleanPath, strlen($bucketPrefix));
+                } elseif (str_starts_with($cleanPath, 'media-proxy/')) {
+                    $cleanPath = substr($cleanPath, strlen('media-proxy/'));
                 }
 
                 if (file_exists(public_path($cleanPath))) {
