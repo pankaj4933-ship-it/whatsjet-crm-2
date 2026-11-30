@@ -365,11 +365,20 @@ class WhatsAppApiService extends BaseEngine implements WhatsAppServiceEngineInte
         ];
 
         if ($messageData['header_type'] and ($messageData['header_type'] != 'text')) {
+            $headerMediaPayload = [
+                'link' => $messageData['media_link'], // your media link
+            ];
+            if (!empty($messageData['media_link'])) {
+                $uploadedHeaderMediaId = $this->uploadMedia($messageData['media_link'], null, $this->vendorId);
+                if ($uploadedHeaderMediaId) {
+                    $headerMediaPayload = [
+                        'id' => $uploadedHeaderMediaId,
+                    ];
+                }
+            }
             $interactiveData['header'] = [
                 'type' => $messageData['header_type'], // Header types can be "text", "image", or "video"
-                $messageData['header_type'] => [
-                    'link' => $messageData['media_link'], // your media link
-                ]
+                $messageData['header_type'] => $headerMediaPayload,
             ];
         } elseif ($messageData['header_type'] and ($messageData['header_type'] == 'text')) {
             $interactiveData['header'] = [
