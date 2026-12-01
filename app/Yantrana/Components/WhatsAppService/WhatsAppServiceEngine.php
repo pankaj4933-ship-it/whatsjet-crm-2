@@ -3937,14 +3937,14 @@ class WhatsAppServiceEngine extends BaseEngine implements WhatsAppServiceEngineI
                 'document',
                 'sticker',
             ])) {
-                $downloadedFileInfo = $this->mediaEngine->downloadAndStoreMediaFile($this->whatsAppApiService->downloadMedia(Arr::get($messageObject, "0.$messageType.id"), $vendorId), $vendorUid, $messageType);
+                // Skip downloading incoming customer media to S3/Storj so storage only holds workflow/bot media
                 $mediaData = [
                     'type' => $messageType,
-                    'link' => Arr::get($downloadedFileInfo, 'path'),
+                    'link' => null,
                     'caption' => Arr::get($messageObject, "0.$messageType.caption"),
                     'mime_type' => Arr::get($messageObject, "0.$messageType.mime_type"),
-                    'file_name' => Arr::get($downloadedFileInfo, 'fileName'),
-                    'original_filename' => Arr::get($downloadedFileInfo, 'fileName'),
+                    'file_name' => null,
+                    'original_filename' => Arr::get($messageObject, "0.$messageType.filename"),
                 ];
             } elseif (in_array($messageType, [
                 'location',
