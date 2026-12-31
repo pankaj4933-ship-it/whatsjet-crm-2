@@ -319,11 +319,20 @@ class YesFileStorage // extends Filesystem
 
             if ($rawContent !== null && strlen($rawContent) > 0) {
                 $result = $this->storageInstance->put($targetKey, $rawContent, $options);
+                if (!$result && !empty($options)) {
+                    $result = $this->storageInstance->put($targetKey, $rawContent);
+                }
+                if (!$result) {
+                    $defaultDisk = config('filesystems.default');
+                    $keyPreview = substr((string) config("filesystems.disks.{$defaultDisk}.key"), 0, 6);
+                    error_log("YesFileStorage storeFileAs returned false: key={$targetKey}, disk={$defaultDisk}, keyPrefix={$keyPreview}, endpoint=" . config("filesystems.disks.{$defaultDisk}.endpoint") . ", bucket=" . config("filesystems.disks.{$defaultDisk}.bucket"));
+                }
                 // Also ensure a local copy is saved so Chrome/browser streaming never fails
                 try {
                     Storage::disk('public-media-storage')->put($targetKey, $rawContent, $options);
                 } catch (\Throwable $e) {}
             } else {
+                error_log("YesFileStorage storeFileAs empty rawContent: path={$path}, name={$name}");
                 \Illuminate\Support\Facades\Log::warning('storeFileAs: rawContent is empty, skipping 0-byte upload', [
                     'path' => $path,
                     'name' => $name,
@@ -332,6 +341,7 @@ class YesFileStorage // extends Filesystem
                 $result = false;
             }
         } catch (\Throwable $e) {
+            error_log('YesFileStorage storeFileAs exception: ' . $e->getMessage() . " | key={$targetKey}");
             \Illuminate\Support\Facades\Log::error('storeFileAs error: ' . $e->getMessage(), [
                 'path' => $path,
                 'name' => $name,
