@@ -59,6 +59,8 @@ return [
             'url' => env('AWS_URL') ? trim(env('AWS_URL')) : (rtrim(env('APP_URL', 'https://crm.adscalezen.online'), '/') . '/media-proxy'),
             'endpoint' => env('AWS_ENDPOINT') ? trim(env('AWS_ENDPOINT')) : 'https://qtzfdnyalnkdspywpjoq.storage.supabase.co/storage/v1/s3',
             'use_path_style_endpoint' => true,
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
             'throw' => false,
         ],
 

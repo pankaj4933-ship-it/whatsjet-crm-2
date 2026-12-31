@@ -325,7 +325,23 @@ class YesFileStorage // extends Filesystem
                 if (!$result) {
                     $defaultDisk = config('filesystems.default');
                     $keyPreview = substr((string) config("filesystems.disks.{$defaultDisk}.key"), 0, 6);
-                    error_log("YesFileStorage storeFileAs returned false: key={$targetKey}, disk={$defaultDisk}, keyPrefix={$keyPreview}, endpoint=" . config("filesystems.disks.{$defaultDisk}.endpoint") . ", bucket=" . config("filesystems.disks.{$defaultDisk}.bucket"));
+                    $s3Error = 'unknown';
+                    try {
+                        if (method_exists($this->storageInstance, 'getClient')) {
+                            $this->storageInstance->getClient()->putObject([
+                                'Bucket' => config("filesystems.disks.{$defaultDisk}.bucket"),
+                                'Key' => $targetKey,
+                                'Body' => $rawContent,
+                                'ContentType' => $options['ContentType'] ?? 'application/octet-stream',
+                            ]);
+                            $result = true;
+                        }
+                    } catch (\Throwable $s3Ex) {
+                        $s3Error = $s3Ex->getMessage();
+                    }
+                    if (!$result) {
+                        error_log("YesFileStorage storeFileAs returned false: key={$targetKey}, disk={$defaultDisk}, keyPrefix={$keyPreview}, endpoint=" . config("filesystems.disks.{$defaultDisk}.endpoint") . ", bucket=" . config("filesystems.disks.{$defaultDisk}.bucket") . " | S3Error={$s3Error}");
+                    }
                 }
                 // Also ensure a local copy is saved so Chrome/browser streaming never fails
                 try {
